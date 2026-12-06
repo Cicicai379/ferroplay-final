@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FerroPlay: Interactive Magnetic Fluid Simulation | Final Report</title>
+
+  <style>
+    body {
+      max-width: 850px;
+      margin: 28px auto;
+      padding: 0 24px;
+      color: #111;
+      background: white;
+      font: 16px/1.45 Arial, sans-serif;
+    }
+
+    h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; }
+    h2 {
+      font-size: 18px;
+      margin: 16px 0 5px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #ddd;
+    }
+    h4 { font-size: 14px; margin: 7px 0 3px; break-after: avoid; }
+    h3 { font-size: 15px; margin: 7px 0 3px; }
+    p { margin: 5px 0; }
+    a { color: #0645ad; overflow-wrap: anywhere; }
+    .list { margin: 3px 0; padding-left: 1.2em; }
+    .list li { margin: 2px 0; }
+
+    .equation {
+      font: 1em/1.45 "Cambria Math", Georgia, serif;
+      background: #f6f6f6;
+      padding: 3px 9px;
+      text-align: center;
+    }
+
+    .results { width: 100%; border-collapse: collapse; margin: 6px 0; }
+    .results th, .results td {
+      padding: 4px 7px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+      vertical-align: top;
+    }
+    .results thead { background: #f6f6f6; }
+
+    .prototype-grid, .schedule {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 16px;
+    }
+    .prototype-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 8px 0;
+    }
+    figure { margin: 0; break-inside: avoid; }
+    figure img { display: block; width: 100%; height: auto; }
+    .peak-crop { overflow: hidden; aspect-ratio: 1180 / 730; }
+    .peak-crop img { transform: scale(1.85); transform-origin: 44% 40%; }
+    figcaption { font-size: .85em; line-height: 1.3; margin-top: 3px; }
+    .image-slot {
+      display: grid;
+      place-items: center;
+      min-height: 58px;
+      border: 1px dashed #aaa;
+      background: #f7f7f7;
+      color: #555;
+      font-size: .85em;
+    }
+
+    .milestone-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      list-style: none;
+      padding: 0;
+    }
+
+    @media screen and (max-width: 540px) {
+      body { margin: 18px auto; padding: 0 16px; }
+      .schedule { grid-template-columns: 1fr; gap: 0; }
+    }
+
+    @page { size: letter; margin: .55in; }
+    @media print {
+      body { margin: 0; padding: 0; font-size: 10pt; line-height: 1.25; }
+      h1 { font-size: 19pt; }
+      h2 { font-size: 12pt; margin-top: 9px; }
+      h3 { font-size: 10pt; }
+      h1, h2, h3 { break-after: avoid; }
+      .results, .prototype-grid, .schedule { break-inside: avoid; }
+      .prototype-grid { gap: 4px 12px; }
+      .image-slot { min-height: 30pt; }
+      .prototype-grid img { max-height: 72pt; object-fit: contain; }
+      .prototype-grid .peak-crop { width: min(100%, 116pt); margin-inline: auto; }
+      .prototype-grid .peak-crop img { max-height: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>FerroPlay: Interactive Magnetic Fluid Simulation</h1>
+    <p>CS 184 Final Project Report<br>Team Members: Cici Cai, Ian Meng Si, Stephanie Yao, William Xu</p>
+
+    <h2>1. Abstract</h2>
+    <p>We built FerroPlay, an interactive simulator that shows how ferrofluid responds to a magnetic field. Users can drag one or two magnets above or below a circular or oval dish, adjust their distance and strength, and see the liquid form peaks. We also added pulsing fields and music-driven peaks. In our tests, the raised liquid followed a moving magnet with a short delay, and bringing two magnets closer together produced a higher rise between them.</p>
+
+    <h2>2. Technical Approach</h2>
+    <h3>2.1. Mathematical Modeling</h3>
+    <p>Cowley and Rosensweig showed that a vertical magnetic field can turn small disturbances in a ferrofluid surface into peaks. Their analysis explains why gravity and surface tension suppress different ripple sizes, while the magnetic field can amplify a band of sizes between them. <a href="https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/interfacial-stability-of-a-ferromagnetic-fluid/B40DFB1706780F071CDC7B0DFBFF7FCD">Cowley and Rosensweig (1967)</a></p>
+    <p>Based on this, we modelled the liquid surface by tracking its height <var>h</var> and vertical velocity <var>v</var> at each vertex of a triangular mesh. Height is measured relative to the flat resting surface. The first equation combines the effects that push the surface up or down.</p>
+    <p class="equation"><var>A</var>(<var>h</var>) = −<var>gh</var> − <var>cLh</var> + <var>F</var> + <var>R</var>(<var>h</var>)</p>
+    <p>The <strong>gravity-like term</strong> (−<var>gh</var>) pulls raised areas down and pushes dips back up. The <strong>surface-tension term</strong> (−<var>cLh</var>) smooths bumps and dips, with <var>L</var> measuring how each point’s height differs from its neighbors. The coefficients <var>g</var> and <var>c</var> set the strength of these effects. The <strong>magnetic term</strong> <var>F</var> lifts the liquid and can amplify ripples near the magnet. The <strong>floor term</strong> <var>R</var>(<var>h</var>) pushes deep dips upward as they approach the bottom of the dish.</p>
+    <p>The solver applies damping to slow the motion and advances by 1/240 of a simulated second. At each step, it removes the area-weighted mean from the updated velocity, then advances the height and removes its area-weighted mean. This lets the liquid rise in one area and dip elsewhere while keeping the same volume.</p>
+    <p>To model ripple growth under a <strong>uniform magnetic field</strong>, we start with tiny, repeatable bumps and dips. Each ripple has an effective stiffness <var>K</var>(<var>x</var>) that tells us whether it tends to flatten or grow. Here, <var>x</var> is the ripple’s squared wavenumber divided by a reference squared wavenumber. Larger <var>x</var> means the crests are closer together.</p>
+    <p class="equation"><var>K</var>(<var>x</var>) = <var>g</var>[1 + <var>x</var> − 4<var>Cx</var>/(1 + <var>x</var>)]</p>
+    <p>Inside the brackets, 1 represents gravity-like restoring, and <var>x</var> represents surface tension, which pushes back hardest on closely spaced ripples. The last term lowers the stiffness as field coupling <var>C</var> increases. If <var>K</var>(<var>x</var>) drops below zero, the ripple grows. Peaks form where growing ripples reinforce each other, so the starting bumps and the dish boundary influence where they appear.</p>
+
+    <p>With two magnets, we added their fields before squaring the total to calculate pressure on the liquid. This included the effect of the fields overlapping. For one magnet, the model gave the same result at equal distances above and below the resting surface. With two magnets, changing the side of one could change how their fields combined. For the oval dish, we stretched the mesh along one axis and compressed it along the other to keep the same area.</p>
+
+    <h3>2.2. Algorithm Design and Implementation</h3>
+    <p>We built our simulator in C++ and split the codebase into three main parts: the mesh, the surface solver, and the Polyscope viewer (a library for visualizing 3D geometry). The mesh code builds the triangles and boundary. At each simulation step, the viewer passes the current magnet settings to the solver, which updates the heights and velocities. The viewer draws the updated mesh and uses its boundary to draw the dish.</p>
+    <p>We used the same dish solver for dragging magnets, pulsing the field, and playing music. The pulsing mode cycles the magnet between zero and a strength set by the user. For music, we measured and smoothed the bass. We used that signal to grow peaks across the dish, move the whole surface, or change the strength of one magnet.</p>
+
+    <h3>2.3. Main Technical Challenges</h3>
+    <ul class="list">
+      <li><strong>Keeping the liquid volume fixed.</strong> A magnet can lift part of the surface, but the liquid needs to dip elsewhere to make up for it. At each step, we removed the area-weighted mean from the updated velocity and height.</li>
+      <li><strong>Measuring how the peaks followed the magnet.</strong> The tallest point could jump from one peak to another. We measured the center of the raised area so we could follow the whole cluster as it moved.</li>
+      <li><strong>Making the liquid look shiny.</strong> We wanted the dark surface to have a metallic sheen while keeping the peaks easy to see. We made a custom lighting texture in Polyscope that put narrow highlights on slopes facing the camera at certain angles. As the surface changed shape, those highlights shifted across the peaks.</li>
+    </ul>
+
+    <h3>2.4. Key Takeaways</h3>
+    <p>Looking back at the development of FerroPlay, we learned how much goes into simulating something as simple as a small dish of liquid. We needed a mathematical model that made sense, but the controls, lighting, camera angles, and shape of the dish also mattered. Those choices made it easier to interact with the simulator and see how the liquid responded. We also saw how much careful planning and testing mattered. Before moving on to new features, we tested edge cases like placing the magnet directly below the dish and moving it near the rim. Catching problems early helped us avoid major crashes and spend less time debugging later.</p>
+
+    <h2>3. Results</h2>
+    <h3>3.1. Features and Screenshots</h3>
+    <h4>3.1.1. Magnet Position and Strength</h4>
+    <p>We could adjust the magnet’s position, height, and strength with sliders. In the final build, we could drag the magnet above or below the dish. A weak field barely raised the liquid, while a strong field produced a cluster of peaks.</p>
+    <div class="prototype-grid">
+      <figure>
+        <img src="captures/circular-pass/demo/weak-field-without-ui.png" alt="Weak field. The surface rises slightly beneath the magnet.">
+        <figcaption>Weak field. The surface rises slightly beneath the magnet.</figcaption>
+      </figure>
+      <figure>
+        <img src="captures/circular-pass/demo/02-stationary-magnet.png" alt="Strong field. Peaks form near the stationary magnet.">
+        <figcaption>Strong field. Peaks form near the stationary magnet.</figcaption>
+      </figure>
+      <figure>
+        <img src="captures/circular-pass/demo/06-full-ui.png" alt="FerroPlay viewer showing the dish and magnet controls.">
+        <figcaption>Full viewer with controls for magnet position, height, and strength.</figcaption>
+      </figure>
+    </div>
+
+    <h4>3.1.2. Uniform Field</h4>
+    <p>Applying the same vertical field across the dish produced peaks across the surface.</p>
+    <div class="prototype-grid">
+      <figure>
+        <img src="captures/circular-pass/demo/05-normal-field.png" alt="Peaks spread across the circular dish under a uniform vertical magnetic field.">
+        <figcaption>Uniform vertical field. Peaks form across the dish.</figcaption>
+      </figure>
+    </div>
+
+    <h4>3.1.3. Two Magnets</h4>
+    <p>We could move and adjust each magnet independently. Bringing them closer raised the liquid between them.</p>
+    <div class="prototype-grid">
+      <figure><img src="final-captures/screenshots/without-ui/3-1-3-two-magnets-separated.png" alt="Two magnets spaced apart."><figcaption>Two magnets spaced apart.</figcaption></figure>
+      <figure><img src="final-captures/screenshots/without-ui/3-1-3-two-magnets-close.png" alt="Two magnets brought closer together."><figcaption>Two magnets brought closer together.</figcaption></figure>
+    </div>
+
+    <h4>3.1.4. Pulsing Field and Music Response</h4>
+    <p>We could pulse one magnet at a steady rate. With music, we could grow peaks across the dish, sweep the surface from side to side, or change the strength of one magnet with the bass.</p>
+    <div class="prototype-grid">
+      <figure><img src="final-captures/screenshots/without-ui/3-1-4-pulse-low.png" alt="Early in a 0.20 Hz pulse."><figcaption>Early in a 0.20 Hz pulse.</figcaption></figure>
+      <figure><img src="final-captures/screenshots/without-ui/3-1-4-pulse-crest.png" alt="Surface crest later in the same pulse."><figcaption>Surface crest later in the same pulse.</figcaption></figure>
+      <figure><img src="final-captures/screenshots/without-ui/3-1-4-music-spike-pattern.png" alt="Music-driven peaks across the dish."><figcaption>Music-driven peaks across the dish.</figcaption></figure>
+      <figure><img src="final-captures/screenshots/without-ui/3-1-4-music-whole-dish.png" alt="Music drives motion across the dish."><figcaption>Music drives motion across the dish.</figcaption></figure>
+      <figure><img src="final-captures/screenshots/without-ui/3-1-4-music-local-magnet.png" alt="Music changes the strength of one magnet."><figcaption>Music changes the strength of one magnet.</figcaption></figure>
+    </div>
+
+    <h4>3.1.5. Oval Dish</h4>
+    <p>We could switch between a circular and an oval dish to see how the surface responded in a different shape.</p>
+    <div class="prototype-grid">
+      <figure><img src="final-captures/screenshots/without-ui/3-1-5-circular-dish.png" alt="Circular dish."><figcaption>Circular dish.</figcaption></figure>
+      <figure><img src="final-captures/screenshots/without-ui/3-1-5-oval-dish.png" alt="Equal-area oval dish with the same magnet settings."><figcaption>Equal-area oval dish with the same magnet settings.</figcaption></figure>
+    </div>
+
+    <h3>3.2. Test Results</h3>
+    <p>All automated checks passed in the team’s Windows Release builds. The dish comparisons below used the default mesh with 49 samples across.</p>
+    <table class="results">
+      <thead><tr><th scope="col">Test</th><th scope="col">Observed result</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Moving magnet</th><td>At the default height, the raised area trailed the magnet by about 0.3 simulated seconds. When we raised the magnet to 0.60 simulation units, the surface still moved, but the peaks stayed below our tracking threshold.</td></tr>
+        <tr><th scope="row">Two magnets</th><td>With the magnets farther apart, we saw two separate peaks about 0.044 units high. When we moved them closer at the same strength and height, the surface between them rose to about 0.164 units.</td></tr>
+        <tr><th scope="row">Magnet below the dish</th><td>At the same distance and strength, a single magnet produced identical results above and below either dish shape over 1,080 steps.</td></tr>
+        <tr><th scope="row">Pulsing field</th><td>At 0.65 pulses per second, the surface nearly flattened between pulses and reached about 0.090 units at its highest point.</td></tr>
+        <tr><th scope="row">Music response</th><td>From seconds two through eight of the built-in beat, an average of 81% of the circular dish changed height by at least 0.003 units between samples 0.1 seconds apart in Whole Dish mode, compared with about 2% in Local Magnet mode.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3.3. Showcase Clip</h3>
+    <p><a href="https://drive.google.com/file/d/1a9xDbp-I2cPgXyvnm6oruoDsRFwvvk6E/view?usp=drivesdk">Watch the showcase clip on Google Drive</a></p>
+
+    <h2>4. References</h2>
+    <ul class="list">
+      <li><a href="https://doi.org/10.1017/S0022112067001697">Cowley and Rosensweig (1967), The interfacial stability of a ferromagnetic fluid</a></li>
+      <li><a href="https://computationalsciences.org/publications/huang-2019-ferrofluids/huang-2019-ferrofluids.pdf">On the Accurate Large-scale Simulation of Ferrofluids</a></li>
+      <li><a href="https://ieeexplore.ieee.org/ielx7/2945/4359476/09907886.pdf?tag=1">A Current Loop Model for the Fast Simulation of Ferrofluids</a></li>
+      <li><a href="https://uwspace.uwaterloo.ca/items/e7574fda-3f1a-4b7a-9473-64a631252920">Simulation of the Ferrofluid Interface</a></li>
+      <li><a href="https://www.computationalsciences.org/publications/huang-2020-ferrofluids.html">Surface-Only Ferrofluids</a></li>
+      <li><a href="https://ferrofluid-simulation.github.io/">An Induce-on-Boundary Magnetostatic Solver for Grid-Based Ferrofluids</a></li>
+      <li><a href="https://doi.org/10.1145/311535.311548">Stable Fluids</a></li>
+    </ul>
+
+    <h2>5. Contributions from Each Team Member</h2>
+    <p>We all helped brainstorm ideas and plan the project.</p>
+    <ul class="list">
+      <li><strong>Cici Cai.</strong> Reviewed research on ferrofluid simulation, implemented the uniform-field mode and basic interface controls, and drafted the final report.</li>
+      <li><strong>Ian Meng Si.</strong> Reviewed research on ferrofluid simulation, set up the codebase, built the surface solver, implemented the Magnet Position and Strength and Oval Dish features, and ran the final regression tests.</li>
+      <li><strong>Stephanie Yao.</strong> Reviewed research on ferrofluid simulation, implemented the two-magnet mode, designed and ran tests for it, and helped draft the final report.</li>
+      <li><strong>William Xu.</strong> Reviewed research on ferrofluid simulation, implemented the pulsing and music modes, and helped draft the final report.</li>
+    </ul>
+
+    <h2>6. Final Deliverable Links</h2>
+    <ul class="list milestone-links">
+      <li><a href="https://cicicai379.github.io/ferroplay-final/">Final webpage</a></li>
+      <li><a href="https://docs.google.com/presentation/d/1PjDVNVQZ4aUp4dzuo9OoIC94xjF4OGLCiE5fMSBf2mo/edit?slide=id.h61241706045d7584_2_43#slide=id.h61241706045d7584_2_43">Final slides</a></li>
+      <li>Final Presentation</li>
+    </ul>
+  </main>
+</body>
+</html>
