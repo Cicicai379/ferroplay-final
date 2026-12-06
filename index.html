@@ -143,7 +143,7 @@
     </div>
 
     <h2>1. Abstract</h2>
-    <p>We built FerroPlay, an interactive simulator that shows how ferrofluid responds to a magnetic field. Users can drag one or two magnets over a circular or oval dish, adjust their distance and strength, and see the liquid form peaks. We also added pulsing fields and music-driven peaks. In our tests, the raised liquid followed a moving magnet with a short delay, and bringing two magnets closer together produced a higher rise between them.</p>
+    <p>We built FerroPlay, an interactive simulator that shows how ferrofluid responds to a magnetic field. Users can drag one or two magnets over a circular or oval dish, adjust their distance and strength, and see the liquid form peaks. We also added pulsing fields and music-driven peaks. In our tests, the raised liquid followed a moving magnet with a short delay, and bringing two magnets closer together raised the liquid between them.</p>
 
     <h2>2. Technical Approach</h2>
     <h3>2.1. Mathematical Modeling</h3>
@@ -151,18 +151,16 @@
     <p>Based on this, we modelled the liquid surface by tracking its height <var>h</var> and vertical velocity <var>v</var> at each vertex of a triangular mesh. Height is measured relative to the flat resting surface. The first equation combines the effects that push the surface up or down.</p>
     <p class="equation"><var>A</var>(<var>h</var>) = −<var>gh</var> − <var>cLh</var> + <var>F</var> + <var>R</var>(<var>h</var>)</p>
     <p>The <strong>gravity-like term</strong> (−<var>gh</var>) pulls raised areas down and pushes dips back up. The <strong>surface-tension term</strong> (−<var>cLh</var>) smooths bumps and dips, with <var>L</var> measuring how each point’s height differs from its neighbors. The coefficients <var>g</var> and <var>c</var> set the strength of these effects. The <strong>magnetic term</strong> <var>F</var> lifts the liquid and can amplify ripples near the magnet. The <strong>floor term</strong> <var>R</var>(<var>h</var>) pushes deep dips upward as they approach the bottom of the dish.</p>
-    <p>The solver applies damping to slow the motion and advances by <math><mfrac><mn>1</mn><mn>240</mn></mfrac></math> of a simulated second. At each step, it removes the area-weighted mean from the updated velocity, then advances the height and removes its area-weighted mean. This lets the liquid rise in one area and dip elsewhere while keeping the same volume.</p>
+    <p>We damped the vertical motion and kept the liquid volume fixed throughout the simulation.</p>
     <p>To model ripple growth under a <strong>uniform magnetic field</strong>, we start with tiny, repeatable bumps and dips. Each ripple has an effective stiffness <var>K</var>(<var>x</var>) that tells us whether it tends to flatten or grow. Here, <var>x</var> is the ripple’s squared wavenumber divided by a reference squared wavenumber. Larger <var>x</var> means the crests are closer together.</p>
     <p class="equation"><var>K</var>(<var>x</var>) = <var>g</var>[1 + <var>x</var> − <math><mfrac><mrow><mn>4</mn><mi>C</mi><mi>x</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>x</mi></mrow></mfrac></math>]</p>
     <p>Inside the brackets, 1 represents gravity-like restoring, and <var>x</var> represents surface tension, which pushes back hardest on closely spaced ripples. The last term lowers the stiffness as field coupling <var>C</var> increases. If <var>K</var>(<var>x</var>) drops below zero, the ripple grows. Peaks form where growing ripples reinforce each other, so the starting bumps and the dish boundary influence where they appear.</p>
 
-    <p>With two magnets, we added their fields before squaring the total to calculate pressure on the liquid. This included the effect of the fields overlapping. For the oval dish, we stretched the mesh along one axis and compressed it along the other to keep the same area.</p>
-
     <h3>2.2. Algorithm Design and Implementation</h3>
-    <p>We split the C++ code into the dish mesh, the surface solver, and the Polyscope viewer (a library for visualizing 3D geometry). The viewer passed the current field settings to the solver, then drew the updated surface. The features shared the same solver and changed how we supplied the magnetic force.</p>
+    <p>We wrote the mesh and surface solver in C++ and used Polyscope (a 3D visualization library) for the viewer. The viewer passed the current field settings to the solver, then drew the updated surface. The features shared the same solver and changed how we supplied the magnetic force.</p>
 
     <h4>2.2.1. Surface Update and Rendering</h4>
-    <p>We triangulated concentric rings and assigned each vertex one third of the area of each triangle touching it. These weights let us remove the mean vertical speed and height so the total liquid volume stayed fixed. We stepped at <math><mfrac><mn>1</mn><mn>240</mn></mfrac></math> of a simulated second. The code below shows the velocity update followed by the height update.</p>
+    <p>We triangulated concentric rings and assigned each vertex one third of the area of each triangle touching it. These weights let us remove the mean vertical speed and height so the total liquid volume stayed fixed. We stepped at <math><mfrac><mn>1</mn><mn>240</mn></mfrac></math> of a simulated second.</p>
     <pre><code>nextSpeed_.noalias() = dampingFactor * speed_ + (dt_ * timeScaleSquared) * acceleration_;
 nextSpeed_.array() -= average(nextSpeed_);
 nextHeight_.noalias() = height_ + dt_ * nextSpeed_;
@@ -193,13 +191,13 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
 
     <h3>2.3. Main Technical Challenges</h3>
     <ul class="list">
-      <li><strong>Keeping the liquid volume fixed.</strong> A magnet can lift part of the surface, but the liquid needs to dip elsewhere to make up for it. At each step, we removed the area-weighted mean from the updated velocity and height.</li>
+      <li><strong>Keeping the liquid volume fixed.</strong> A magnet can lift part of the surface, but the liquid needs to dip elsewhere to make up for it. We used the area weights in Section 2.2.1 to balance those changes across the dish.</li>
       <li><strong>Measuring how the peaks followed the magnet.</strong> The tallest point could jump from one peak to another. We measured the center of the raised area so we could follow the whole cluster as it moved.</li>
       <li><strong>Making the liquid look shiny.</strong> We wanted the dark surface to have a metallic sheen while keeping the peaks easy to see. We made a custom lighting texture in Polyscope that put narrow highlights on slopes facing the camera at certain angles. As the surface changed shape, those highlights shifted across the peaks.</li>
     </ul>
 
     <h3>2.4. Key Takeaways</h3>
-    <p>Looking back at the development of FerroPlay, we learned how much goes into simulating something as simple as a small dish of liquid. We needed a mathematical model that made sense, but the controls, lighting, camera angles, and shape of the dish also mattered. Those choices made it easier to interact with the simulator and see how the liquid responded. We also saw how much careful planning and testing mattered. Before moving on to new features, we tested edge cases like moving the magnet near the rim and turning the field off. Catching problems early helped us avoid major crashes and spend less time debugging later.</p>
+    <p>Looking back at FerroPlay, we learned how much goes into simulating a small dish of liquid. We needed a model that made sense and controls that let us see how the liquid responded as we changed the field. Testing simple cases first, like moving the magnet near the rim or turning it off, gave us a baseline to check against as we added new modes.</p>
 
     <h2>3. Results</h2>
     <h3>3.1. Features and Screenshots</h3>
@@ -258,9 +256,9 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
     <table class="results">
       <thead><tr><th scope="col">Test</th><th scope="col">Observed result</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Moving magnet</th><td>At the default height, the raised area trailed the magnet by about 0.3 simulated seconds. When we raised the magnet to 0.60 simulation units, the surface still moved, but the peaks stayed below our tracking threshold.</td></tr>
+        <tr><th scope="row">Moving magnet</th><td>At the default height and preset speed, the raised area trailed the magnet by about 0.3 simulated seconds. When we raised the magnet to 0.60 simulation units, the surface still moved, but the peaks stayed below our tracking threshold.</td></tr>
         <tr><th scope="row">Two magnets</th><td>With the magnets farther apart, we saw two separate peaks about 0.044 units high. When we moved them closer at the same strength and height, the surface between them rose to about 0.164 units.</td></tr>
-        <tr><th scope="row">Pulsing field</th><td>At 0.65 pulses per second, the surface nearly flattened between pulses and reached about 0.090 units at its highest point.</td></tr>
+        <tr><th scope="row">Pulsing field</th><td>In a separate test at 0.65 pulses per second, the surface nearly flattened between pulses and reached about 0.090 units at its highest point.</td></tr>
         <tr><th scope="row">Music response</th><td>From seconds two through eight of the built-in beat, an average of 81% of the circular dish changed height by at least 0.003 units between samples 0.1 seconds apart in Whole Dish mode, compared with about 2% in Local Magnet mode.</td></tr>
       </tbody>
     </table>
@@ -282,12 +280,12 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
     </ul>
 
     <h2>5. Contributions from Each Team Member</h2>
-    <p>We all helped brainstorm ideas and plan the project.</p>
+    <p>We all helped brainstorm ideas, plan the project, and review research on ferrofluid simulation.</p>
     <ul class="list">
-      <li><strong>Cici Cai.</strong> Reviewed research on ferrofluid simulation, implemented the uniform-field mode and basic interface controls, and drafted the final report.</li>
-      <li><strong>Ian Meng Si.</strong> Reviewed research on ferrofluid simulation, set up the codebase, built the surface solver, implemented the Magnet Position and Strength and Oval Dish features, and ran the final regression tests.</li>
-      <li><strong>Stephanie Yao.</strong> Reviewed research on ferrofluid simulation, implemented the two-magnet mode, designed and ran tests for it, and helped draft the final report.</li>
-      <li><strong>William Xu.</strong> Reviewed research on ferrofluid simulation, implemented the pulsing and music modes, and helped draft the final report.</li>
+      <li><strong>Cici Cai.</strong> implemented the uniform-field mode and basic interface controls, and drafted the final report.</li>
+      <li><strong>Ian Meng Si.</strong> set up the codebase, built the surface solver, implemented the Magnet Position and Strength and Oval Dish features, and ran the final regression tests.</li>
+      <li><strong>Stephanie Yao.</strong> implemented the two-magnet mode, designed and ran tests for it, and helped draft the final report.</li>
+      <li><strong>William Xu.</strong> implemented the pulsing and music modes, and helped draft the final report.</li>
     </ul>
 
     <h2>6. Final Deliverable Links</h2>
