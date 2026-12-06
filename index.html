@@ -95,8 +95,18 @@
       .prototype-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
+    .demo-video {
+      display: block;
+      width: min(100%, 640px);
+      height: auto;
+      aspect-ratio: 16 / 9;
+      margin: .75em auto;
+      border: 0;
+    }
+
     @page { size: letter; margin: .55in; }
     @media print {
+      .demo-video { display: none; }
       body { margin: 0; padding: 0; font-size: 10pt; line-height: 1.25; }
       h1 { font-size: 19pt; }
       h2 { font-size: 13pt; margin-top: 10pt; }
@@ -255,7 +265,9 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
       </tbody>
     </table>
 
-    <h3>3.3. Showcase Clip</h3>
+    <h3>3.3. Final Demo and Showcase Clip</h3>
+    <iframe class="demo-video" src="https://www.youtube-nocookie.com/embed/MlW3YYenmGg" title="FerroPlay final demo" loading="lazy" allowfullscreen></iframe>
+    <p><a href="https://youtu.be/MlW3YYenmGg">Watch the final demo on YouTube</a></p>
     <p><a href="https://drive.google.com/file/d/1a9xDbp-I2cPgXyvnm6oruoDsRFwvvk6E/view?usp=drivesdk">Watch the showcase clip on Google Drive</a></p>
 
     <h2>4. References</h2>
@@ -282,7 +294,7 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
     <ul class="list milestone-links">
       <li><a href="https://cicicai379.github.io/ferroplay-final/">Final webpage</a></li>
       <li><a href="https://docs.google.com/presentation/d/1PjDVNVQZ4aUp4dzuo9OoIC94xjF4OGLCiE5fMSBf2mo/edit?slide=id.h61241706045d7584_2_43#slide=id.h61241706045d7584_2_43">Final slides</a></li>
-      <li>Final presentation video</li>
+      <li><a href="https://youtu.be/MlW3YYenmGg">Final presentation video</a></li>
     </ul>
   </main>
 </body>
