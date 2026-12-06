@@ -7,94 +7,111 @@
 
   <style>
     body {
-      max-width: 850px;
-      margin: 28px auto;
-      padding: 0 24px;
-      color: #111;
-      background: white;
-      font: 16px/1.45 Arial, sans-serif;
+      max-width: 960px;
+      margin: 44px auto;
+      padding: 0 28px;
+      color: #333;
+      background: #fefefe;
+      font: 17px/1.53 "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     }
 
-    h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; }
+    h1, h2, h3, h4 { line-height: 1.25; }
+    h1 { font-size: 2.45rem; font-weight: normal; margin: 0 0 10px; text-align: center; }
+    h1 + p { text-align: center; }
     h2 {
-      font-size: 18px;
-      margin: 16px 0 5px;
-      padding-bottom: 3px;
-      border-bottom: 1px solid #ddd;
-    }
-    h4 { font-size: 14px; margin: 7px 0 3px; break-after: avoid; }
-    h3 { font-size: 15px; margin: 7px 0 3px; }
-    p { margin: 5px 0; }
-    a { color: #0645ad; overflow-wrap: anywhere; }
-    .list { margin: 3px 0; padding-left: 1.2em; }
-    .list li { margin: 2px 0; }
-
-    .equation {
-      font: 1em/1.45 "Cambria Math", Georgia, serif;
-      background: #f6f6f6;
-      padding: 3px 9px;
+      font-size: 1.5rem;
+      margin: 1.65em 0 .5em;
+      font-weight: normal;
       text-align: center;
     }
+    h2::after {
+      content: "";
+      display: block;
+      width: 100px;
+      margin: .4em auto 0;
+      border-bottom: 1px solid #777;
+    }
+    h3 { font-size: 1.19rem; font-weight: normal; font-style: italic; text-align: center; margin: 1.35em 0 .45em; }
+    h4 { font-size: 1rem; margin: 1.2em 0 .35em; }
+    p { margin: 0 0 .85em; }
+    a { color: #0969da; overflow-wrap: anywhere; }
+    .list { margin: .5em 0 1em; padding-left: 1.35em; }
+    .list li + li { margin-top: .35em; }
 
-    .results { width: 100%; border-collapse: collapse; margin: 6px 0; }
+    .equation {
+      margin: .95em 0;
+      padding: .2em .25em;
+      font: 1.2em/1.5 "Cambria Math", "STIX Two Math", Georgia, serif;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .equation math { math-style: normal; }
+
+    pre {
+      margin: .75em 0 1em;
+      padding: .8em 1em;
+      border: 1px solid #d8dee4;
+      border-radius: 6px;
+      background: #f6f8fa;
+      font: .84em/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace;
+      white-space: pre;
+      overflow-x: auto;
+      tab-size: 4;
+    }
+    pre code { font: inherit; }
+
+    .results { width: 100%; border-collapse: collapse; margin: .75em 0 1em; }
     .results th, .results td {
-      padding: 4px 7px;
-      border-bottom: 1px solid #ddd;
+      padding: .4em .55em;
+      border: 1px solid #d8dee4;
       text-align: left;
       vertical-align: top;
     }
-    .results thead { background: #f6f6f6; }
+    .results thead { background: #f6f8fa; }
 
-    .prototype-grid, .schedule {
+    .prototype-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 16px;
+      margin: .75em 0 1.15em;
+    }
+    .hero-images {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 16px;
-    }
-    .prototype-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      margin: 8px 0;
+      gap: 14px;
+      margin: 1.2em 0;
+      text-align: center;
     }
     figure { margin: 0; break-inside: avoid; }
     figure img { display: block; width: 100%; height: auto; }
-    .peak-crop { overflow: hidden; aspect-ratio: 1180 / 730; }
-    .peak-crop img { transform: scale(1.85); transform-origin: 44% 40%; }
-    figcaption { font-size: .85em; line-height: 1.3; margin-top: 3px; }
-    .image-slot {
-      display: grid;
-      place-items: center;
-      min-height: 58px;
-      border: 1px dashed #aaa;
-      background: #f7f7f7;
-      color: #555;
-      font-size: .85em;
-    }
-
-    .milestone-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 16px;
-      list-style: none;
-      padding: 0;
-    }
+    figcaption { color: #57606a; font-size: .85em; line-height: 1.35; margin-top: 5px; }
+    .milestone-links { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; }
+    .milestone-links li + li { margin-top: 0; }
 
     @media screen and (max-width: 540px) {
-      body { margin: 18px auto; padding: 0 16px; }
-      .schedule { grid-template-columns: 1fr; gap: 0; }
+      body { margin: 22px auto; padding: 0 16px; }
+      h1 { font-size: 1.65rem; }
+      .prototype-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @page { size: letter; margin: .55in; }
     @media print {
       body { margin: 0; padding: 0; font-size: 10pt; line-height: 1.25; }
       h1 { font-size: 19pt; }
-      h2 { font-size: 12pt; margin-top: 9px; }
-      h3 { font-size: 10pt; }
-      h1, h2, h3 { break-after: avoid; }
-      .results, .prototype-grid, .schedule { break-inside: avoid; }
+      h2 { font-size: 13pt; margin-top: 10pt; }
+      h3 { font-size: 11pt; margin-top: 7pt; }
+      h4 { font-size: 10pt; margin-top: 6pt; }
+      h1, h2, h3, h4 { break-after: avoid; }
+      p { margin-bottom: 4pt; }
+      .equation { margin: 4pt 0; break-inside: avoid; }
+      pre { margin: 4pt 0; padding: 4pt 6pt; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+      .results thead { display: table-header-group; }
+      .results tr { break-inside: avoid; }
       .prototype-grid { gap: 4px 12px; }
-      .image-slot { min-height: 30pt; }
+      .hero-images { break-inside: avoid; }
+      .hero-images img { max-height: 108pt; object-fit: contain; }
       .prototype-grid img { max-height: 72pt; object-fit: contain; }
-      .prototype-grid .peak-crop { width: min(100%, 116pt); margin-inline: auto; }
-      .prototype-grid .peak-crop img { max-height: none; }
     }
   </style>
 </head>
@@ -104,8 +121,19 @@
     <h1>FerroPlay: Interactive Magnetic Fluid Simulation</h1>
     <p>CS 184 Final Project Report<br>Team Members: Cici Cai, Ian Meng Si, Stephanie Yao, William Xu</p>
 
+    <div class="hero-images">
+      <figure>
+        <img src="final-captures/screenshots/without-ui/3-1-4-music-spike-pattern.png" alt="Glossy ferrofluid peaks across the dish during the music demo" width="1360" height="920">
+        <figcaption>Music-driven peaks</figcaption>
+      </figure>
+      <figure>
+        <img src="final-captures/screenshots/without-ui/3-1-5-oval-dish.png" alt="Ferrofluid peaks in a transparent oval dish" width="1360" height="920">
+        <figcaption>Oval dish under a stationary magnet</figcaption>
+      </figure>
+    </div>
+
     <h2>1. Abstract</h2>
-    <p>We built FerroPlay, an interactive simulator that shows how ferrofluid responds to a magnetic field. Users can drag one or two magnets above or below a circular or oval dish, adjust their distance and strength, and see the liquid form peaks. We also added pulsing fields and music-driven peaks. In our tests, the raised liquid followed a moving magnet with a short delay, and bringing two magnets closer together produced a higher rise between them.</p>
+    <p>We built FerroPlay, an interactive simulator that shows how ferrofluid responds to a magnetic field. Users can drag one or two magnets over a circular or oval dish, adjust their distance and strength, and see the liquid form peaks. We also added pulsing fields and music-driven peaks. In our tests, the raised liquid followed a moving magnet with a short delay, and bringing two magnets closer together produced a higher rise between them.</p>
 
     <h2>2. Technical Approach</h2>
     <h3>2.1. Mathematical Modeling</h3>
@@ -113,16 +141,45 @@
     <p>Based on this, we modelled the liquid surface by tracking its height <var>h</var> and vertical velocity <var>v</var> at each vertex of a triangular mesh. Height is measured relative to the flat resting surface. The first equation combines the effects that push the surface up or down.</p>
     <p class="equation"><var>A</var>(<var>h</var>) = −<var>gh</var> − <var>cLh</var> + <var>F</var> + <var>R</var>(<var>h</var>)</p>
     <p>The <strong>gravity-like term</strong> (−<var>gh</var>) pulls raised areas down and pushes dips back up. The <strong>surface-tension term</strong> (−<var>cLh</var>) smooths bumps and dips, with <var>L</var> measuring how each point’s height differs from its neighbors. The coefficients <var>g</var> and <var>c</var> set the strength of these effects. The <strong>magnetic term</strong> <var>F</var> lifts the liquid and can amplify ripples near the magnet. The <strong>floor term</strong> <var>R</var>(<var>h</var>) pushes deep dips upward as they approach the bottom of the dish.</p>
-    <p>The solver applies damping to slow the motion and advances by 1/240 of a simulated second. At each step, it removes the area-weighted mean from the updated velocity, then advances the height and removes its area-weighted mean. This lets the liquid rise in one area and dip elsewhere while keeping the same volume.</p>
+    <p>The solver applies damping to slow the motion and advances by <math><mfrac><mn>1</mn><mn>240</mn></mfrac></math> of a simulated second. At each step, it removes the area-weighted mean from the updated velocity, then advances the height and removes its area-weighted mean. This lets the liquid rise in one area and dip elsewhere while keeping the same volume.</p>
     <p>To model ripple growth under a <strong>uniform magnetic field</strong>, we start with tiny, repeatable bumps and dips. Each ripple has an effective stiffness <var>K</var>(<var>x</var>) that tells us whether it tends to flatten or grow. Here, <var>x</var> is the ripple’s squared wavenumber divided by a reference squared wavenumber. Larger <var>x</var> means the crests are closer together.</p>
-    <p class="equation"><var>K</var>(<var>x</var>) = <var>g</var>[1 + <var>x</var> − 4<var>Cx</var>/(1 + <var>x</var>)]</p>
+    <p class="equation"><var>K</var>(<var>x</var>) = <var>g</var>[1 + <var>x</var> − <math><mfrac><mrow><mn>4</mn><mi>C</mi><mi>x</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>x</mi></mrow></mfrac></math>]</p>
     <p>Inside the brackets, 1 represents gravity-like restoring, and <var>x</var> represents surface tension, which pushes back hardest on closely spaced ripples. The last term lowers the stiffness as field coupling <var>C</var> increases. If <var>K</var>(<var>x</var>) drops below zero, the ripple grows. Peaks form where growing ripples reinforce each other, so the starting bumps and the dish boundary influence where they appear.</p>
 
-    <p>With two magnets, we added their fields before squaring the total to calculate pressure on the liquid. This included the effect of the fields overlapping. For one magnet, the model gave the same result at equal distances above and below the resting surface. With two magnets, changing the side of one could change how their fields combined. For the oval dish, we stretched the mesh along one axis and compressed it along the other to keep the same area.</p>
+    <p>With two magnets, we added their fields before squaring the total to calculate pressure on the liquid. This included the effect of the fields overlapping. For the oval dish, we stretched the mesh along one axis and compressed it along the other to keep the same area.</p>
 
     <h3>2.2. Algorithm Design and Implementation</h3>
-    <p>We built our simulator in C++ and split the codebase into three main parts: the mesh, the surface solver, and the Polyscope viewer (a library for visualizing 3D geometry). The mesh code builds the triangles and boundary. At each simulation step, the viewer passes the current magnet settings to the solver, which updates the heights and velocities. The viewer draws the updated mesh and uses its boundary to draw the dish.</p>
-    <p>We used the same dish solver for dragging magnets, pulsing the field, and playing music. The pulsing mode cycles the magnet between zero and a strength set by the user. For music, we measured and smoothed the bass. We used that signal to grow peaks across the dish, move the whole surface, or change the strength of one magnet.</p>
+    <p>We split the C++ code into the dish mesh, the surface solver, and the Polyscope viewer (a library for visualizing 3D geometry). The viewer passed the current field settings to the solver, then drew the updated surface. The features shared the same solver and changed how we supplied the magnetic force.</p>
+
+    <h4>2.2.1. Surface Update and Rendering</h4>
+    <p>We triangulated concentric rings and assigned each vertex one third of the area of each triangle touching it. These weights let us remove the mean vertical speed and height so the total liquid volume stayed fixed. We stepped at <math><mfrac><mn>1</mn><mn>240</mn></mfrac></math> of a simulated second. The code below shows the velocity update followed by the height update.</p>
+    <pre><code>nextSpeed_.noalias() = dampingFactor * speed_ + (dt_ * timeScaleSquared) * acceleration_;
+nextSpeed_.array() -= average(nextSpeed_);
+nextHeight_.noalias() = height_ + dt_ * nextSpeed_;
+nextHeight_.array() -= average(nextHeight_);</code></pre>
+    <p>The viewer updated the mesh positions and Polyscope recomputed the surface normals. We used a custom lighting texture that mapped camera-space normals to highlights so the shine moved as the peaks changed shape.</p>
+
+    <h4>2.2.2. Magnet Position, Strength, and Two Magnets</h4>
+    <p>Dragging cast a ray from the camera through the cursor onto a plane at the magnet’s height. We kept the offset from the initial grab point so the magnet did not snap to the cursor. The sliders let us set the same position, height, and strength directly.</p>
+    <pre><code>const glm::dvec2 position = *point + magnetGrab_-&gt;offset;
+m.x = position.x;
+m.z = position.y;
+setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
+    <p>We calculated each magnet’s field <var>B</var> on the flat reference plane. For two magnets, we added the field vectors before calculating the pressure. This included the overlap term <var>2B</var><sub>1</sub> · <var>B</var><sub>2</sub>.</p>
+    <p class="equation">Pressure ∝ |<var>B</var><sub>1</sub> + <var>B</var><sub>2</sub>|²</p>
+
+    <h4>2.2.3. Uniform Field and Ripple Growth</h4>
+    <p>To select ripple sizes on the triangular mesh, we used a sparse filter. We solved for <var>y</var> using the mesh stiffness matrix <var>S</var> and the diagonal matrix <var>M</var> of vertex areas. The reference wavenumber <var>q</var><sub>0</sub> sets the scale where the filter best matches the theoretical response. We reused the matrix factorization while that scale stayed fixed.</p>
+    <p class="equation">(<var>S</var> + <var>q</var><sub>0</sub>²<var>M</var>)<var>y</var> = <var>Mf</var> &nbsp; → &nbsp; <var>Tf</var> = <var>f</var> − <var>q</var><sub>0</sub>²<var>y</var></p>
+    <p>In the uniform-field mode, <var>f</var> was the surface height. With a movable magnet, we weighted the height before filtering and weighted the result again. That concentrated ripple growth near the magnet.</p>
+
+    <h4>2.2.4. Pulsing Field and Music Response</h4>
+    <p>For a steady pulse, we used a cosine to bring the magnet strength smoothly from zero to a user-set maximum and back. Here <var>m</var><sub>max</sub> is the maximum strength, <var>f</var> is the pulse rate in hertz, and <var>t</var> is simulation time.</p>
+    <p class="equation"><var>m</var>(<var>t</var>) = <var>m</var><sub>max</sub><math><mfrac><mrow><mn>1</mn><mo>−</mo><mi mathvariant="normal">cos</mi><mo>(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo>)</mo></mrow><mn>2</mn></mfrac></math></p>
+    <p>For music, we used filters with cutoffs of 35 and 180 Hz to estimate the bass, measured its level in short windows, and smoothed the result. We used that signal to change the uniform-field coupling in Spike Pattern mode, vary a sweeping pressure pattern in Whole Dish mode, or change one magnet’s strength in Local Magnet mode.</p>
+
+    <h4>2.2.5. Oval Dish</h4>
+    <p>We stretched the circular mesh by 1.25 along one axis and scaled the other axis by <math><mfrac><mn>1</mn><mn>1.25</mn></mfrac></math>. The two factors cancel when calculating area. We rebuilt the mesh operators for the new shape and used the same boundary to draw the glass rim.</p>
 
     <h3>2.3. Main Technical Challenges</h3>
     <ul class="list">
@@ -132,12 +189,12 @@
     </ul>
 
     <h3>2.4. Key Takeaways</h3>
-    <p>Looking back at the development of FerroPlay, we learned how much goes into simulating something as simple as a small dish of liquid. We needed a mathematical model that made sense, but the controls, lighting, camera angles, and shape of the dish also mattered. Those choices made it easier to interact with the simulator and see how the liquid responded. We also saw how much careful planning and testing mattered. Before moving on to new features, we tested edge cases like placing the magnet directly below the dish and moving it near the rim. Catching problems early helped us avoid major crashes and spend less time debugging later.</p>
+    <p>Looking back at the development of FerroPlay, we learned how much goes into simulating something as simple as a small dish of liquid. We needed a mathematical model that made sense, but the controls, lighting, camera angles, and shape of the dish also mattered. Those choices made it easier to interact with the simulator and see how the liquid responded. We also saw how much careful planning and testing mattered. Before moving on to new features, we tested edge cases like moving the magnet near the rim and turning the field off. Catching problems early helped us avoid major crashes and spend less time debugging later.</p>
 
     <h2>3. Results</h2>
     <h3>3.1. Features and Screenshots</h3>
     <h4>3.1.1. Magnet Position and Strength</h4>
-    <p>We could adjust the magnet’s position, height, and strength with sliders. In the final build, we could drag the magnet above or below the dish. A weak field barely raised the liquid, while a strong field produced a cluster of peaks.</p>
+    <p>We could adjust the magnet’s position, height, and strength with sliders. In the final build, we could drag the magnet over the dish. A weak field barely raised the liquid, while a strong field produced a cluster of peaks.</p>
     <div class="prototype-grid">
       <figure>
         <img src="captures/circular-pass/demo/weak-field-without-ui.png" alt="Weak field. The surface rises slightly beneath the magnet.">
@@ -193,7 +250,6 @@
       <tbody>
         <tr><th scope="row">Moving magnet</th><td>At the default height, the raised area trailed the magnet by about 0.3 simulated seconds. When we raised the magnet to 0.60 simulation units, the surface still moved, but the peaks stayed below our tracking threshold.</td></tr>
         <tr><th scope="row">Two magnets</th><td>With the magnets farther apart, we saw two separate peaks about 0.044 units high. When we moved them closer at the same strength and height, the surface between them rose to about 0.164 units.</td></tr>
-        <tr><th scope="row">Magnet below the dish</th><td>At the same distance and strength, a single magnet produced identical results above and below either dish shape over 1,080 steps.</td></tr>
         <tr><th scope="row">Pulsing field</th><td>At 0.65 pulses per second, the surface nearly flattened between pulses and reached about 0.090 units at its highest point.</td></tr>
         <tr><th scope="row">Music response</th><td>From seconds two through eight of the built-in beat, an average of 81% of the circular dish changed height by at least 0.003 units between samples 0.1 seconds apart in Whole Dish mode, compared with about 2% in Local Magnet mode.</td></tr>
       </tbody>
