@@ -76,6 +76,7 @@
       gap: 12px 16px;
       margin: .75em 0 1.15em;
     }
+    .baseline-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hero-images {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -104,24 +105,28 @@
       border: 0;
     }
 
-    @page { size: letter; margin: .55in; }
+    @page { size: letter; margin: .42in; }
     @media print {
       .demo-video { display: none; }
-      body { margin: 0; padding: 0; font-size: 10pt; line-height: 1.25; }
+      body { margin: 0; padding: 0; font-size: 9.5pt; line-height: 1.15; zoom: .91; }
       h1 { font-size: 19pt; }
-      h2 { font-size: 13pt; margin-top: 10pt; }
-      h3 { font-size: 11pt; margin-top: 7pt; }
+      h2 { font-size: 12pt; margin-top: 7pt; }
+      h3 { font-size: 10.5pt; margin-top: 5pt; }
       h4 { font-size: 10pt; margin-top: 6pt; }
       h1, h2, h3, h4 { break-after: avoid; }
-      p { margin-bottom: 4pt; }
+      p { margin-bottom: 3pt; }
       .equation { margin: 4pt 0; break-inside: avoid; }
       pre { margin: 4pt 0; padding: 4pt 6pt; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
       .results thead { display: table-header-group; }
       .results tr { break-inside: avoid; }
       .prototype-grid { gap: 4px 12px; }
-      .hero-images { break-inside: avoid; }
-      .hero-images img { max-height: 108pt; object-fit: contain; }
-      .prototype-grid img { max-height: 72pt; object-fit: contain; }
+      .hero-images { display: none; }
+      .prototype-grid { margin: 3pt 0 5pt; }
+      .prototype-grid img { max-height: 48pt; object-fit: contain; }
+      figcaption { font-size: 8pt; margin-top: 1pt; }
+      .print-web-only { display: none; }
+      .results th, .results td { padding: 2pt 4pt; }
+      .list li + li { margin-top: 2pt; }
     }
   </style>
 </head>
@@ -146,6 +151,7 @@
     <p>We built FerroPlay, an interactive simulator that shows how ferrofluid responds to a magnetic field. Users can drag one or two magnets over a circular or oval dish, adjust their distance and strength, and see the liquid form peaks. We also added pulsing fields and music-driven peaks. In our tests, the raised liquid followed a moving magnet with a short delay, and bringing two magnets closer together raised the liquid between them.</p>
 
     <h2>2. Technical Approach</h2>
+    <p>We started with a square-grid height solver that raised the liquid beneath a single magnet. Its separate uniform-field mode could produce a pattern of peaks across the tray. We built a triangular-mesh solver and added local ripple feedback so a movable magnet could grow a cluster of peaks near it. Eigen handled the sparse matrix solve, and Polyscope provided the viewer.</p>
     <h3>2.1. Mathematical Modeling</h3>
     <p>Cowley and Rosensweig showed that a vertical magnetic field can turn small disturbances in a ferrofluid surface into peaks. Their analysis explains why gravity and surface tension suppress different ripple sizes, while the magnetic field can amplify a band of sizes between them. <a href="https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/interfacial-stability-of-a-ferromagnetic-fluid/B40DFB1706780F071CDC7B0DFBFF7FCD">Cowley and Rosensweig (1967)</a></p>
     <p>Based on this, we modelled the liquid surface by tracking its height <var>h</var> and vertical velocity <var>v</var> at each vertex of a triangular mesh. Height is measured relative to the flat resting surface. The first equation combines the effects that push the surface up or down.</p>
@@ -201,9 +207,14 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
 
     <h2>3. Results</h2>
     <h3>3.1. Features and Screenshots</h3>
+    <p>These two captures use the same magnet preset and elapsed simulation time.</p>
+    <div class="prototype-grid baseline-comparison">
+      <figure><img src="captures/circular-pass/legacy-square/02-stationary-magnet.png" alt="Square-grid baseline. The magnet produced a smooth local rise."><figcaption>Square-grid baseline. The magnet produced a smooth local rise.</figcaption></figure>
+      <figure><img src="captures/circular-pass/matched/02-stationary-magnet.png" alt="Circular solver. Local ripple growth produced several peaks."><figcaption>Circular solver. Local ripple growth produced several peaks.</figcaption></figure>
+    </div>
     <h4>3.1.1. Magnet Position and Strength</h4>
     <p>We could adjust the magnet’s position, height, and strength with sliders. In the final build, we could drag the magnet over the dish. A weak field barely raised the liquid, while a strong field produced a cluster of peaks.</p>
-    <div class="prototype-grid">
+    <div class="prototype-grid print-web-only">
       <figure>
         <img src="captures/circular-pass/demo/weak-field-without-ui.png" alt="Weak field. The surface rises slightly beneath the magnet.">
         <figcaption>Weak field. The surface rises slightly beneath the magnet.</figcaption>
@@ -220,7 +231,7 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
 
     <h4>3.1.2. Uniform Field</h4>
     <p>Applying the same vertical field across the dish produced peaks across the surface.</p>
-    <div class="prototype-grid">
+    <div class="prototype-grid print-web-only">
       <figure>
         <img src="captures/circular-pass/demo/05-normal-field.png" alt="Peaks spread across the circular dish under a uniform vertical magnetic field.">
         <figcaption>Uniform vertical field. Peaks form across the dish.</figcaption>
@@ -237,11 +248,11 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
     <h4>3.1.4. Pulsing Field and Music Response</h4>
     <p>We could pulse one magnet at a steady rate. With music, we could grow peaks across the dish, sweep the surface from side to side, or change the strength of one magnet with the bass.</p>
     <div class="prototype-grid">
-      <figure><img src="final-captures/screenshots/without-ui/3-1-4-pulse-low.png" alt="Early in a 0.20 Hz pulse."><figcaption>Early in a 0.20 Hz pulse.</figcaption></figure>
-      <figure><img src="final-captures/screenshots/without-ui/3-1-4-pulse-crest.png" alt="Surface crest later in the same pulse."><figcaption>Surface crest later in the same pulse.</figcaption></figure>
+      <figure class="print-web-only"><img src="final-captures/screenshots/without-ui/3-1-4-pulse-low.png" alt="Early in a 0.20 Hz pulse."><figcaption>Early in a 0.20 Hz pulse.</figcaption></figure>
+      <figure class="print-web-only"><img src="final-captures/screenshots/without-ui/3-1-4-pulse-crest.png" alt="Surface crest later in the same pulse."><figcaption>Surface crest later in the same pulse.</figcaption></figure>
       <figure><img src="final-captures/screenshots/without-ui/3-1-4-music-spike-pattern.png" alt="Music-driven peaks across the dish."><figcaption>Music-driven peaks across the dish.</figcaption></figure>
-      <figure><img src="final-captures/screenshots/without-ui/3-1-4-music-whole-dish.png" alt="Music drives motion across the dish."><figcaption>Music drives motion across the dish.</figcaption></figure>
-      <figure><img src="final-captures/screenshots/without-ui/3-1-4-music-local-magnet.png" alt="Music changes the strength of one magnet."><figcaption>Music changes the strength of one magnet.</figcaption></figure>
+      <figure class="print-web-only"><img src="final-captures/screenshots/without-ui/3-1-4-music-whole-dish.png" alt="Music drives motion across the dish."><figcaption>Music drives motion across the dish.</figcaption></figure>
+      <figure class="print-web-only"><img src="final-captures/screenshots/without-ui/3-1-4-music-local-magnet.png" alt="Music changes the strength of one magnet."><figcaption>Music changes the strength of one magnet.</figcaption></figure>
     </div>
 
     <h4>3.1.5. Oval Dish</h4>
@@ -280,10 +291,10 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
     <h2>5. Contributions from Each Team Member</h2>
     <p>We all helped brainstorm ideas, plan the project, and review research on ferrofluid simulation.</p>
     <ul class="list">
-      <li><strong>Cici Cai.</strong> implemented the uniform-field mode and basic interface controls, and drafted the final report.</li>
-      <li><strong>Ian Meng Si.</strong> set up the codebase, built the surface solver, implemented the Magnet Position and Strength and Oval Dish features, and ran the final regression tests.</li>
-      <li><strong>Stephanie Yao.</strong> implemented the two-magnet mode, designed and ran tests for it, and helped draft the final report.</li>
-      <li><strong>William Xu.</strong> implemented the pulsing and music modes, and helped draft the final report.</li>
+      <li><strong>Cici Cai.</strong> Implemented the uniform-field mode and basic interface controls, and drafted the final report.</li>
+      <li><strong>Ian Meng Si.</strong> Set up the codebase, built the surface solver, implemented the Magnet Position and Strength and Oval Dish features, and ran the final regression tests.</li>
+      <li><strong>Stephanie Yao.</strong> Implemented the two-magnet mode, designed and ran tests for it, and helped draft the final report.</li>
+      <li><strong>William Xu.</strong> Implemented the pulsing and music modes, and helped draft the final report.</li>
     </ul>
 
     <h2>6. Final Deliverable Links</h2>
@@ -291,6 +302,7 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
       <li><a href="https://cicicai379.github.io/ferroplay-final/">Final webpage</a></li>
       <li><a href="https://docs.google.com/presentation/d/1PjDVNVQZ4aUp4dzuo9OoIC94xjF4OGLCiE5fMSBf2mo/edit?slide=id.h61241706045d7584_2_43#slide=id.h61241706045d7584_2_43">Final slides</a></li>
       <li><a href="https://youtu.be/MlW3YYenmGg">Final presentation video</a></li>
+      <li><a href="https://cicicai379.github.io/ferroplay-final/final-captures/FerroPlay-final-showcase.mp4">Short showcase clip</a></li>
     </ul>
   </main>
 </body>
