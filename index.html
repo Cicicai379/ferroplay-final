@@ -119,11 +119,24 @@
       pre { margin: 4pt 0; padding: 4pt 6pt; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
       .results thead { display: table-header-group; }
       .results tr { break-inside: avoid; }
-      .prototype-grid { gap: 4px 12px; }
       .hero-images { display: none; }
-      .prototype-grid { margin: 3pt 0 5pt; }
-      .prototype-grid img { max-height: 48pt; object-fit: contain; }
-      figcaption { font-size: 8pt; margin-top: 1pt; }
+      .prototype-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4pt 12pt;
+        margin: 4pt auto 6pt;
+        max-width: 410pt;
+        break-inside: avoid;
+      }
+      .prototype-grid figure { text-align: center; }
+      .prototype-grid img {
+        width: auto;
+        max-width: 100%;
+        max-height: 78pt;
+        margin-inline: auto;
+      }
+      .prototype-grid figcaption { font-size: 8pt; margin-top: 2pt; }
+      .music-gallery figure:not(.print-web-only) { grid-column: 1 / -1; }
+      .music-heading { break-before: page; }
       .print-web-only { display: none; }
       .results th, .results td { padding: 2pt 4pt; }
       .list li + li { margin-top: 2pt; }
@@ -245,9 +258,9 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
       <figure><img src="final-captures/screenshots/without-ui/3-1-3-two-magnets-close.png" alt="Two magnets brought closer together."><figcaption>Two magnets brought closer together.</figcaption></figure>
     </div>
 
-    <h4>3.1.4. Pulsing Field and Music Response</h4>
+    <h4 class="music-heading">3.1.4. Pulsing Field and Music Response</h4>
     <p>We could pulse one magnet at a steady rate. With music, we could grow peaks across the dish, sweep the surface from side to side, or change the strength of one magnet with the bass.</p>
-    <div class="prototype-grid">
+    <div class="prototype-grid music-gallery">
       <figure class="print-web-only"><img src="final-captures/screenshots/without-ui/3-1-4-pulse-low.png" alt="Early in a 0.20 Hz pulse."><figcaption>Early in a 0.20 Hz pulse.</figcaption></figure>
       <figure class="print-web-only"><img src="final-captures/screenshots/without-ui/3-1-4-pulse-crest.png" alt="Surface crest later in the same pulse."><figcaption>Surface crest later in the same pulse.</figcaption></figure>
       <figure><img src="final-captures/screenshots/without-ui/3-1-4-music-spike-pattern.png" alt="Music-driven peaks across the dish."><figcaption>Music-driven peaks across the dish.</figcaption></figure>
@@ -274,7 +287,7 @@ setManualMagnet(m, magnetGrab_-&gt;second);</code></pre>
       </tbody>
     </table>
 
-    <h3>3.3. Final Demo</h3>
+    <h3 class="print-web-only">3.3. Final Demo</h3>
     <iframe class="demo-video" src="https://www.youtube-nocookie.com/embed/MlW3YYenmGg" title="FerroPlay final demo" loading="lazy" allowfullscreen></iframe>
 
     <h2>4. References</h2>
