@@ -177,7 +177,7 @@
 
     <h2>2. Technical Approach</h2>
     <p>We started with a square-grid height solver that raised the liquid beneath a single magnet. Its separate uniform-field mode could produce a pattern of peaks across the tray. We built a triangular-mesh solver and added local ripple feedback so a movable magnet could grow a cluster of peaks near it. Eigen handled the sparse matrix solve, and Polyscope provided the viewer.</p>
-    <h3>2.1. Mathematical Modeling</h3>
+    <h3>2.1. Mathematical Modeling of the Fluid</h3>
     <p>Cowley and Rosensweig showed that a vertical magnetic field can turn small disturbances in a ferrofluid surface into peaks. Their analysis explains why gravity and surface tension suppress different ripple sizes, while the magnetic field can amplify a band of sizes between them. <a href="https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/interfacial-stability-of-a-ferromagnetic-fluid/B40DFB1706780F071CDC7B0DFBFF7FCD">Cowley and Rosensweig (1967)</a></p>
     <p>Based on this, we modelled the liquid surface by tracking its height <var>h</var> and vertical velocity <var>v</var> at each vertex of a triangular mesh. Height is measured relative to the flat resting surface. The first equation combines the effects that push the surface up or down.</p>
     <p class="equation"><var>A</var>(<var>h</var>) = −<var>gh</var> − <var>cLh</var> + <var>F</var> + <var>R</var>(<var>h</var>)</p>
